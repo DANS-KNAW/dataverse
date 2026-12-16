@@ -1233,6 +1233,15 @@ public class DataFile extends DvObject implements Comparable {
         }
         return inDeaccessionedVersions; // since any published version would have already returned
     }
+
+    public boolean isUnpublishedDraftFile() {
+        List<FileMetadata> metadata = getFileMetadatas();
+        if (metadata == null || metadata.isEmpty() || getDraftFileMetadata() == null) {
+            return false;
+        }
+        return metadata.stream().noneMatch(fmd -> fmd.getDatasetVersion().isReleased());
+    }
+
     public boolean isInDatasetVersion(DatasetVersion version) {
         for (FileMetadata fmd : getFileMetadatas()) {
             if (fmd.getDatasetVersion().equals(version)) {

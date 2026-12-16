@@ -67,6 +67,45 @@ public class DatasetUtilTest {
         assertNull(result);
     }
 
+    @Test
+    public void testGetThumbnailUnpublishedDraftFileNotVisibleByDefault() {
+        Dataset dataset = new Dataset();
+        DataFile thumbnailFile = new DataFile();
+        DatasetVersion draft = new DatasetVersion();
+        draft.setVersionState(DatasetVersion.VersionState.DRAFT);
+        FileMetadata draftMetadata = new FileMetadata();
+        draftMetadata.setDatasetVersion(draft);
+        thumbnailFile.setFileMetadatas(List.of(draftMetadata));
+        dataset.setThumbnailFile(thumbnailFile);
+
+        assertFalse(DatasetUtil.isThumbnailFileVisible(thumbnailFile, false));
+        assertNull(DatasetUtil.getThumbnail(dataset, ImageThumbConverter.DEFAULT_CARDIMAGE_SIZE));
+        assertTrue(DatasetUtil.isThumbnailFileVisible(thumbnailFile, true));
+
+        DatasetVersion released = new DatasetVersion();
+        released.setVersionState(DatasetVersion.VersionState.RELEASED);
+        FileMetadata releasedMetadata = new FileMetadata();
+        releasedMetadata.setDatasetVersion(released);
+        thumbnailFile.setFileMetadatas(List.of(draftMetadata, releasedMetadata));
+
+        assertTrue(DatasetUtil.isThumbnailFileVisible(thumbnailFile, false));
+    }
+
+    @Test
+    public void testGetThumbnailDeaccessionedFileNotVisibleByDefault() {
+        Dataset dataset = new Dataset();
+        DataFile thumbnailFile = new DataFile() {
+            @Override
+            public boolean isDeaccessioned() {
+                return true;
+            }
+        };
+        dataset.setThumbnailFile(thumbnailFile);
+
+        assertNull(DatasetUtil.getThumbnail(dataset, ImageThumbConverter.DEFAULT_CARDIMAGE_SIZE));
+        assertTrue(DatasetUtil.isThumbnailFileVisible(thumbnailFile, true));
+    }
+
     /**
      * Test of deleteDatasetLogo method, of class DatasetUtil.
      */
