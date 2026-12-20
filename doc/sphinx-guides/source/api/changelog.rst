@@ -10,8 +10,6 @@ This API changelog is experimental and we would love feedback on its usefulness.
 v6.13
 -----
 
-- The ``POST /api/admin/datasetfield/loadpropertyfiles`` endpoint, which returned ``400 Bad Request`` for invalid or unsafe paths in ZIP entries, will now also return 400 if there are any file or directory entries other than ``*.properties`` files.
-
 - The redundant /api/access/fileCardImage/{id} has been deleted - use /api/access/datafile/{fileId}?imageThumb=true instead
 
 -  ``PUT /api/datasets/{id}/versions/:draft``: Requests with nonempty ``files`` or ``fileMetadatas`` arrays now return ``Only superusers can add files.`` instead of ``You may not add files via this api.`` Empty arrays remain accepted.
@@ -19,6 +17,7 @@ v6.13
 - Native and SWORD APIs now strictly validate system-managed fields (such as ``id``, ``releaseTime``, ``UNF``, and PID components) in ``Dataset``, ``DatasetVersion``, and ``Guestbook`` objects.
     Providing these fields with values that differ from the current state of the object will now result in a ``400 Bad Request`` error instead of being silently ignored or allowing unauthorized changes.
     See `#12899 <https://github.com/IQSS/dataverse/issues/12899>`_.
+- The ``POST /api/admin/datasetfield/loadpropertyfiles`` endpoint, which returned ``400 Bad Request`` for invalid or unsafe paths in ZIP entries, will now also return 400 if there are any file or directory entries other than ``*.properties`` files.
 
 - The Guestbook API has been fixed to ensure that existing custom questions and their associated responses are preserved when updating a guestbook by correctly reassociating existing questions by ID.
 
