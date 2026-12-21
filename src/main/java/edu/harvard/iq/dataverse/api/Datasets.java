@@ -2570,14 +2570,17 @@ public class Datasets extends AbstractApiBean {
             DataverseRequest req = createDataverseRequest(getRequestUser(crc));
             Dataset dataset = findDatasetUserCanSeeOrDie(idSupplied, req);
             boolean canViewUnpublished = permissionSvc.requestOn(req, dataset).has(Permission.ViewUnpublishedDataset);
+            if (!canViewUnpublished && dataset.getReleasedVersion() == null) {
+                return noStore(notFound("Thumbnail not available"));
+            }
             InputStream is = DatasetUtil.getThumbnailAsInputStream(dataset,
                     ImageThumbConverter.DEFAULT_CARDIMAGE_SIZE, canViewUnpublished);
             if(is == null) {
-                return notFound("Thumbnail not available");
+                return noStore(notFound("Thumbnail not available"));
             }
-            return Response.ok(is).build();
+            return noStore(Response.ok(is).build());
         } catch (WrappedResponse wr) {
-            return notFound("Thumbnail not available");
+            return noStore(notFound("Thumbnail not available"));
         }
     }
 
@@ -2591,14 +2594,22 @@ public class Datasets extends AbstractApiBean {
         try {
             DataverseRequest req = createDataverseRequest(getRequestUser(crc));
             Dataset dataset = findDatasetUserCanSeeOrDie(idSupplied, req);
-            InputStream is = DatasetUtil.getLogoAsInputStream(dataset);
-            if (is == null) {
-                return notFound("Logo not available");
+            boolean canViewUnpublished = permissionSvc.requestOn(req, dataset).has(Permission.ViewUnpublishedDataset);
+            if (!canViewUnpublished && dataset.getReleasedVersion() == null) {
+                return noStore(notFound("Logo not available"));
             }
-            return Response.ok(is).build();
+            InputStream is = DatasetUtil.getLogoAsInputStream(dataset, canViewUnpublished);
+            if (is == null) {
+                return noStore(notFound("Logo not available"));
+            }
+            return noStore(Response.ok(is).build());
         } catch (WrappedResponse wr) {
-            return notFound("Logo not available");
+            return noStore(notFound("Logo not available"));
         }
+    }
+
+    private Response noStore(Response response) {
+        return Response.fromResponse(response).header("Cache-Control", "private, no-store").build();
     }
 
     // TODO: Rather than only supporting looking up files by their database IDs (dataFileIdSupplied), consider supporting persistent identifiers.

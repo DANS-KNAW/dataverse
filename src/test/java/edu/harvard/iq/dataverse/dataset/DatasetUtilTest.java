@@ -94,14 +94,15 @@ public class DatasetUtilTest {
     @Test
     public void testGetThumbnailDeaccessionedFileNotVisibleByDefault() {
         Dataset dataset = new Dataset();
-        DataFile thumbnailFile = new DataFile() {
-            @Override
-            public boolean isDeaccessioned() {
-                return true;
-            }
-        };
+        DataFile thumbnailFile = new DataFile();
+        DatasetVersion deaccessioned = new DatasetVersion();
+        deaccessioned.setVersionState(DatasetVersion.VersionState.DEACCESSIONED);
+        FileMetadata metadata = new FileMetadata();
+        metadata.setDatasetVersion(deaccessioned);
+        thumbnailFile.setFileMetadatas(List.of(metadata));
         dataset.setThumbnailFile(thumbnailFile);
 
+        assertFalse(DatasetUtil.isThumbnailFileVisible(thumbnailFile, false));
         assertNull(DatasetUtil.getThumbnail(dataset, ImageThumbConverter.DEFAULT_CARDIMAGE_SIZE));
         assertTrue(DatasetUtil.isThumbnailFileVisible(thumbnailFile, true));
     }

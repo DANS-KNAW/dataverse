@@ -12,6 +12,8 @@ v6.13
 
 - The redundant /api/access/fileCardImage/{id} has been deleted - use /api/access/datafile/{fileId}?imageThumb=true instead
 
+- Dataset logo and thumbnail requests return ``404 Not Found`` when the dataset has no released version and the requester cannot view unpublished versions. Public dataset cards can still display thumbnails from released files.
+
 -  ``PUT /api/datasets/{id}/versions/:draft``: Requests with nonempty ``files`` or ``fileMetadatas`` arrays now return ``Only superusers can add files.`` instead of ``You may not add files via this api.`` Empty arrays remain accepted.
 
 - Native and SWORD APIs now strictly validate system-managed fields (such as ``id``, ``releaseTime``, ``UNF``, and PID components) in ``Dataset``, ``DatasetVersion``, and ``Guestbook`` objects.

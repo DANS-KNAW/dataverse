@@ -2467,6 +2467,10 @@ public class SearchIT {
         uploadFile(datasetId, "src/test/resources/tab/test.tab", apiToken);
         uploadFile(datasetId, "src/main/webapp/resources/images/dataverse-icon-1200.png", apiToken);
         uploadFile(datasetId, "src/main/webapp/resources/images/dataverseproject.png", apiToken);
+        given().get("/api/datasets/" + datasetId + "/logo")
+                .then().statusCode(NOT_FOUND.getStatusCode())
+                .header("Cache-Control", equalTo("private, no-store"));
+
         Response publishResponse = UtilIT.publishDatasetViaNativeApi(datasetId, "major", apiToken);
         publishResponse.prettyPrint();
         publishResponse.then().assertThat().statusCode(OK.getStatusCode());
@@ -2478,6 +2482,16 @@ public class SearchIT {
                 .body("data.items[0].name", equalTo("Darwin's Finches"))
                 .body("data.items[0].image_url", notNullValue())
                 .statusCode(OK.getStatusCode());
+
+        String guestImageUrl = given().queryParam("q", "id:dataset_" + datasetId)
+                .get("/api/search").then()
+                .statusCode(OK.getStatusCode())
+                .body("data.items[0].image_url", notNullValue())
+                .extract().path("data.items[0].image_url");
+        given().get(guestImageUrl).then()
+                .statusCode(OK.getStatusCode())
+                .contentType("image/png")
+                .header("Cache-Control", equalTo("private, no-store"));
 
         Response getDatasetResponse = UtilIT.getDatasetWithOwners(persistentId, apiToken, false);
         getDatasetResponse.prettyPrint();

@@ -171,8 +171,7 @@ public class DatasetUtil {
         } else {
             DataFile thumbnailFile = dataset.getThumbnailFile();
 
-            if (thumbnailFile != null && (!isThumbnailFileVisible(thumbnailFile, canViewUnpublished)
-                    || thumbnailFile.isRestricted() || FileUtil.isActivelyEmbargoed(thumbnailFile) || FileUtil.isRetentionExpired(thumbnailFile))) {
+            if (thumbnailFile != null && !isUsableThumbnailFile(thumbnailFile, canViewUnpublished)) {
                 logger.fine("Dataset (id :" + dataset.getId() + ") has a thumbnail (user selected or automatically chosen) that is not available to the requester. Returning null.");
                 thumbnailFile= null;
             }
@@ -182,7 +181,7 @@ public class DatasetUtil {
                     return null;
                 } else {
                     thumbnailFile = attemptToAutomaticallySelectThumbnailFromDataFiles(dataset, datasetVersion);
-                    if (thumbnailFile == null || !isThumbnailFileVisible(thumbnailFile, canViewUnpublished)) {
+                    if (!isUsableThumbnailFile(thumbnailFile, canViewUnpublished)) {
                         logger.fine("Dataset (id :" + dataset.getId() + ") does not have a thumbnail available that could be selected automatically.");
                         return null;
                     } else {
@@ -209,8 +208,16 @@ public class DatasetUtil {
         if (canViewUnpublished) {
             return true;
         }
-        return dataFile.getFileMetadatas() != null && !dataFile.getFileMetadatas().isEmpty()
-                && !dataFile.isUnpublishedDraftFile() && !dataFile.isDeaccessioned();
+        List<FileMetadata> metadata = dataFile.getFileMetadatas();
+        return metadata != null && metadata.stream().anyMatch(fmd -> fmd.getDatasetVersion().isReleased());
+    }
+
+    private static boolean isUsableThumbnailFile(DataFile file, boolean canViewUnpublished) {
+        return isThumbnailFileVisible(file, canViewUnpublished) && isUnrestrictedThumbnailFile(file);
+    }
+
+    private static boolean isUnrestrictedThumbnailFile(DataFile file) {
+        return !file.isRestricted() && !FileUtil.isActivelyEmbargoed(file) && !FileUtil.isRetentionExpired(file);
     }
 
     public static DatasetThumbnail getThumbnail(Dataset dataset, int size) {
@@ -288,7 +295,8 @@ public class DatasetUtil {
         for (FileMetadata fmd : datasetVersion.getFileMetadatas()) {
             DataFile testFile = fmd.getDataFile();
             // We don't want to use a restricted image file as the dedicated thumbnail:
-            if (!testFile.isRestricted() && !FileUtil.isActivelyEmbargoed(testFile) && !FileUtil.isRetentionExpired(testFile) || FileUtil.isThumbnailSupported(testFile) && ImageThumbConverter.isThumbnailAvailable(testFile, ImageThumbConverter.DEFAULT_DATASETLOGO_SIZE)) {
+            if (isUnrestrictedThumbnailFile(testFile) && FileUtil.isThumbnailSupported(testFile)
+                    && ImageThumbConverter.isThumbnailAvailable(testFile, ImageThumbConverter.DEFAULT_DATASETLOGO_SIZE)) {
                 return testFile;
             }
         }
@@ -430,7 +438,7 @@ public class DatasetUtil {
         }
     }
     
-    public static InputStream getLogoAsInputStream(Dataset dataset) {
+    public static InputStream getLogoAsInputStream(Dataset dataset, boolean canViewUnpublished) {
         if (dataset == null) {
             return null;
         }
@@ -459,24 +467,11 @@ public class DatasetUtil {
         if (in == null) {
             DataFile thumbnailFile = dataset.getThumbnailFile();
 
-            if (thumbnailFile == null) {
-                if (dataset.isUseGenericThumbnail()) {
-                    logger.fine("Dataset (id :" + dataset.getId() + ") does not have a logo and is 'Use Generic'.");
-                    return null;
-                } else {
-                    thumbnailFile = attemptToAutomaticallySelectThumbnailFromDataFiles(dataset, null);
-                    if (thumbnailFile == null) {
-                        logger.fine("Dataset (id :" + dataset.getId()
-                                + ") does not have a logo available that could be selected automatically.");
-                        return null;
-                    } else {
-
-                    }
-                }
+            if (!isUsableThumbnailFile(thumbnailFile, canViewUnpublished)) {
+                thumbnailFile = attemptToAutomaticallySelectThumbnailFromDataFiles(dataset, null);
             }
-            if (thumbnailFile.isRestricted()) {
-                logger.fine("Dataset (id :" + dataset.getId()
-                        + ") has a logo the user selected but the file must have later been restricted. Returning null.");
+            if (!isUsableThumbnailFile(thumbnailFile, canViewUnpublished)) {
+                logger.fine("No visible thumbnail file for dataset " + dataset.getId());
                 return null;
             }
 

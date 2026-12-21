@@ -191,10 +191,9 @@ public class ThumbnailServiceWrapper implements java.io.Serializable  {
         }
         DataFile thumbnailFile = dataset.getThumbnailFile();
 
-        boolean canViewUnpublished = permissionService.on(dataset).has(Permission.ViewUnpublishedDataset);
-        if (thumbnailFile != null && !DatasetUtil.isThumbnailFileVisible(thumbnailFile, canViewUnpublished)) {
-            this.dvobjectThumbnailsMap.put(datasetId, "");
-            return null;
+        if (thumbnailFile != null && !permissionService.on(dataset).has(Permission.ViewUnpublishedDataset)
+                && (!thumbnailFile.isMergeable() || !DatasetUtil.isThumbnailFileVisible(thumbnailFile, false))) {
+            thumbnailFile = null;
         }
 
         if (thumbnailFile == null) {
@@ -218,13 +217,13 @@ public class ThumbnailServiceWrapper implements java.io.Serializable  {
                 return null;
             }
         }
-        String url = dataset.getThumbnailUrl();
+        String url = SystemConfig.getDataverseSiteUrlStatic() + "/api/datasets/" + datasetId + "/logo";
         logger.fine("getDatasetCardImageAsUrl: " + url);
         this.dvobjectThumbnailsMap.put(datasetId,url);
         return url;
         
     }
-    
+
     // it's the responsibility of the user - to make sure the search result
     // passed to this method is of the Dataverse type!
     public String getDataverseCardImageAsBase64Url(SolrSearchResult result) {
