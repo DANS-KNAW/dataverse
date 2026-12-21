@@ -58,7 +58,8 @@ public class UpdateTemplateFieldsCommandTest {
         DatasetField newField = createPrimitiveField("title", "New Template Title");
         updatedFields.add(newField);
 
-        UpdateTemplateFieldsCommand cmd = new UpdateTemplateFieldsCommand(template, dataverse, updatedFields, instructions, false, request);
+        UpdateTemplateFieldsCommand cmd = new UpdateTemplateFieldsCommand(template, dataverse, updatedFields,
+                instructions, false, null, request);
 
         // Act
         Template result = cmd.execute(ctxt);
@@ -81,7 +82,8 @@ public class UpdateTemplateFieldsCommandTest {
         updatedFields.add(newField);
 
         // replaceData = true
-        UpdateTemplateFieldsCommand cmd = new UpdateTemplateFieldsCommand(template, dataverse, updatedFields, instructions, true, request);
+        UpdateTemplateFieldsCommand cmd = new UpdateTemplateFieldsCommand(template, dataverse, updatedFields,
+                instructions, true, null, request);
 
         // Act
         cmd.execute(ctxt);
@@ -98,7 +100,8 @@ public class UpdateTemplateFieldsCommandTest {
         instructions.put("field2", "new instruction");
 
         // replaceData = false (Merge)
-        UpdateTemplateFieldsCommand cmd = new UpdateTemplateFieldsCommand(template, dataverse, updatedFields, instructions, false, request);
+        UpdateTemplateFieldsCommand cmd = new UpdateTemplateFieldsCommand(template, dataverse, updatedFields,
+                instructions, false, null, request);
 
         // Act
         cmd.execute(ctxt);
@@ -153,7 +156,7 @@ public class UpdateTemplateFieldsCommandTest {
         template.getDatasetFields().add(spyExisting);
 
         UpdateTemplateFieldsCommand cmd = new UpdateTemplateFieldsCommand(
-                template, dataverse, List.of(spyUpdated), instructions, false, request
+                template, dataverse, List.of(spyUpdated), instructions, false, null, request
         );
 
         // Act
